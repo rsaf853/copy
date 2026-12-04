@@ -147,7 +147,7 @@ textarea.m{font-family:var(--mono);font-size:12px}
 .hd div{display:flex;gap:4px;align-items:center}
 .hd div:has(.oc-ib,.oc-tb){gap:0}
 .hd .oc-tb:last-of-type{margin-right:2px}
-.pt{padding:9px 12px 0;font-weight:800;font-size:13.5px;word-break:break-word}
+.pr .hd > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pt + .tx{padding-top:4px}
 .tx{padding:10px 12px 0;margin:0 0 10px;font-family:var(--mono);font-size:12px;line-height:1.4;white-space:pre-wrap;word-break:break-word;max-height:calc(1.4em * 8 + 10px);overflow-y:auto}
 /* 스크롤바: 사이트 전체 한 가지 (얇고 각진, 테마 색) */
@@ -528,11 +528,11 @@ const chName = id => (CH.find(c => c.id===id)||{}).name;
 function promptBox(p){
   const cn = p.char_id ? chName(p.char_id) : '';
   const lnk = `<button class="oc-ib ln" data-act="copy" data-k="u${p.id}" title="이 프롬프트만 열리는 링크를 복사해요" aria-label="링크 복사">${ICL_LN}<span class="lt">LINK</span></button>`;
-  if(isLocked(p, 'p'+p.id)) return `<div class="pr"><div class="bd"><div class="hd"><span>${numT(p)} · ${esc(p.cat)}${p.title ? ' · ' + esc(p.title) : ''} ${ico('locked')}</span><div>${lnk}</div></div>${lockHtml('p'+p.id)}</div></div>`;
+  if(isLocked(p, 'p'+p.id)) return `<div class="pr"><div class="bd"><div class="hd"><span>${numT(p)} ${esc(p.cat)}${p.title ? ' · ' + esc(p.title) : ''} ${ico('locked')}</span><div>${lnk}</div></div>${lockHtml('p'+p.id)}</div></div>`;
   return `<div class="pr${show('subs') && (p.subs||[]).length ? ' hs' : ''}">${p.img ? `<div class="im" data-act="zoom" data-src="${esc(p.img)}">${img(p.img,'',p.img_pos)}</div>` : ''}
-  <div class="bd"><div class="hd"><span>${numT(p)} · ${esc(p.cat)}${cn ? ' · ' + esc(cn) : ''}${admin && vis(p) !== 'public' ? ' ' + ico(vis(p)) : ''}</span>
+  <div class="bd"><div class="hd"><span>${numT(p)} ${esc(p.cat)}${p.title ? ' · ' + esc(p.title) : ''}${cn ? ' · ' + esc(cn) : ''}${admin && vis(p) !== 'public' ? ' ' + ico(vis(p)) : ''}</span>
   <div>${admin ? `<button class="oc-tb" data-act="edit-p" data-id="${p.id}">EDIT</button><button class="oc-tb" data-act="del-p" data-id="${p.id}">DEL</button>` : ''}${lnk}<button class="oc-ib cp" data-act="copy" data-k="p${p.id}" aria-label="내용 복사">${ICL_CP}COPY</button></div></div>
-  ${p.title ? `<div class="pt">${esc(p.title)}</div>` : ''}<pre class="tx">${esc(p.text)}</pre>${!show('subs') || !(p.subs||[]).length ? '' : PSO.has(p.id) ? p.subs.map((x,i) => subBox(p,x,i,'q')).join('') : `<button class="more" data-act="sub-tg" data-id="${p.id}" aria-expanded="false"><span class="mk">+</span>${p.subs.map((x,i) => `<span class="st">${esc(x.t || 'SUB ' + (i+1))}</span>`).join('')}</button>`}</div></div>`;
+  <pre class="tx">${esc(p.text)}</pre>${!show('subs') || !(p.subs||[]).length ? '' : PSO.has(p.id) ? p.subs.map((x,i) => subBox(p,x,i,'q')).join('') : `<button class="more" data-act="sub-tg" data-id="${p.id}" aria-expanded="false"><span class="mk">+</span>${p.subs.map((x,i) => `<span class="st">${esc(x.t || 'SUB ' + (i+1))}</span>`).join('')}</button>`}</div></div>`;
 }
 
 /* 메인: 큰 제목(오른쪽) · PIN 된 persona 앞 2명 + OOC 8개 · 최신 PROMPT 4개 (2단) */
