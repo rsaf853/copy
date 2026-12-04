@@ -145,7 +145,7 @@ textarea.m{font-family:var(--mono);font-size:12px}
 .hd .oc-tb:last-of-type{margin-right:2px}
 .pt{padding:9px 12px 0;font-weight:800;font-size:13.5px;word-break:break-word}
 .pt + .tx{padding-top:4px}
-.tx{padding:10px 12px;margin:0;font-family:var(--mono);font-size:12px;line-height:1.4;white-space:pre-wrap;word-break:break-word;max-height:150px;overflow-y:auto}
+.tx{padding:10px 12px 0;margin:0 0 10px;font-family:var(--mono);font-size:12px;line-height:1.4;white-space:pre-wrap;word-break:break-word;max-height:calc(1.4em * 8 + 10px);overflow-y:auto}
 /* 스크롤바: 사이트 전체 한 가지 (얇고 각진, 테마 색) */
 /* 크롬·사파리·엣지는 아래 각진 스타일, 파이어폭스만 기본 얇은 막대 (표준 속성이 있으면 크롬이 각진 스타일을 무시해서 분리) */
 /* 기본 스크롤바는 숨겨서 자리도 차지하지 않게. 스크롤하는 동안만 얇은 막대(#sbar)를 위에 그림 */
@@ -178,15 +178,15 @@ td{white-space:pre-wrap;word-break:break-word}
 [data-v=a] .sp .sim:not(.no){display:block;width:120px;aspect-ratio:3/4;min-height:0;align-self:flex-start;flex:none;border-right:1px solid var(--line)}
 [data-v=a] .sp .sim img{position:absolute;inset:0}
 [data-v=a] .sp .bd{flex:1;min-width:0}
-[data-v=a] .sp .tx{max-height:125px}
+[data-v=a] .sp .tx{max-height:calc(1.4em * 7 + 10px)}
 /* GRID: 카드 */
 [data-v=c]{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 [data-v=c] .sp{margin:0;border-left:1px solid var(--line);display:flex;flex-direction:column}
 [data-v=c] .sp .sim{display:flex;aspect-ratio:4/3;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--mut);border-bottom:2px solid var(--fg)}
 [data-v=c] .sp .sim.no{display:none}
 [data-v=c] .sp .bd{flex:1}
-[data-v=c] .sp .tx{max-height:110px;overflow-y:auto}
-@media(max-width:640px){[data-v=a] .sp .sim:not(.no){width:96px}[data-v=a] .sp .tx{max-height:90px}}
+[data-v=c] .sp .tx{max-height:calc(1.4em * 6 + 10px);overflow-y:auto}
+@media(max-width:640px){[data-v=a] .sp .sim:not(.no){width:96px}[data-v=a] .sp .tx{max-height:calc(1.4em * 5 + 10px)}}
 h2{font:800 12px/1.5 var(--sans);margin:26px 0 10px;padding-bottom:5px;border-bottom:2px solid var(--fg)}
 .empty{color:var(--mut);padding:32px 0;text-align:center}
 .acts{display:flex;align-items:center;gap:5px;margin-top:12px}
@@ -217,7 +217,7 @@ footer{border-top:1px solid var(--line);padding:14px 0;color:var(--mut);font:500
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:30;cursor:zoom-out;padding:16px}
 #lb[hidden]{display:none}
 #lb img{max-width:min(100%,760px);max-height:min(100%,88vh);object-fit:contain}
-@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}.card .meta{padding:7px 8px}.gal div{height:150px}.prof{grid-template-columns:1fr}.prof .ph{max-width:300px}.pgrid{grid-template-columns:1fr}.pr .im{width:30%;min-width:92px;max-width:120px;min-height:140px}.pgrid .pr{min-height:153px}.pr .tx{max-height:120px;font-size:11.5px;padding:8px 10px}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}.card .meta{padding:7px 8px}.gal div{height:150px}.prof{grid-template-columns:1fr}.prof .ph{max-width:300px}.pgrid{grid-template-columns:1fr}.pr .im{width:30%;min-width:92px;max-width:120px;min-height:140px}.pgrid .pr{min-height:153px}.pr .tx{max-height:calc(1.4em * 6 + 8px);font-size:11.5px;padding:8px 10px 0;margin-bottom:8px}}
 @media(max-width:640px){.gal div{flex:calc(var(--r,.75)*100) 1 calc(var(--r,.75)*150px);max-width:100%}.gal img{width:100%;height:100%}.gal::after{content:'';flex:999 1 0}}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
 .tg{font:600 11px/1.5 var(--sans);border:1px solid var(--fg);padding:0 8px}
