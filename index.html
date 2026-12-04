@@ -127,14 +127,16 @@ textarea.m{font-family:var(--mono);font-size:12px}
 .pr .bd{flex:1;min-width:0;display:flex;flex-direction:column}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
 .pgrid .pr{min-height:187px}
-.pr .more{display:flex;align-items:center;flex-wrap:nowrap;overflow:hidden;gap:10px;width:100%;height:30px;flex:none;margin:auto 0 0;padding:0 10px;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);text-align:left;cursor:pointer;line-height:1.4}
+.pr .more{display:flex;align-items:center;flex-wrap:nowrap;overflow:hidden;gap:10px;width:100%;height:33.6px;flex:none;margin:auto 0 0;padding:0 10px;box-sizing:border-box;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);text-align:left;cursor:pointer;line-height:1.4}
 .pr .more .mk,.sbt .mk{font:800 12px/1 var(--mono);color:var(--fg);display:inline-flex;align-items:center}
 /* 서브 줄이 있는 카드는 본문을 두 줄 덜 보여줘서 옆 카드와 높이를 맞춤 */
 .pgrid .pr.hs > .bd > .tx{max-height:calc(1.4em * 6 + 10px)}
-.pr .more .mk{margin-right:-6px}
+.pr .more .mk{margin-right:-4px}
 .pr .more .st,.sbt .t{font:700 11px/1 var(--sans);letter-spacing:-.02em;color:var(--fg);white-space:nowrap}
 .pr .more:hover .st,.sbt:hover .t{text-decoration:underline;text-underline-offset:3px}
 .sbt{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+/* 펼친 서브 제목 줄을 접힌 줄과 같은 높이 · 같은 간격으로 (열고 닫을 때 제목이 안 움직이게) */
+.pr .sb .hd:has(.sbt){height:32.6px;padding:0 10px;box-sizing:border-box}
 .pgrid .pr{margin:0}
 .pgrid.one{grid-template-columns:1fr}
 .sb{border-top:1px solid var(--line)}
@@ -219,7 +221,7 @@ footer{border-top:1px solid var(--line);padding:14px 0;color:var(--mut);font:500
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:30;cursor:zoom-out;padding:16px}
 #lb[hidden]{display:none}
 #lb img{max-width:min(100%,760px);max-height:min(100%,88vh);object-fit:contain}
-@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}.card .meta{padding:7px 8px}.gal div{height:150px}.prof{grid-template-columns:1fr}.prof .ph{max-width:300px}.pgrid{grid-template-columns:1fr}.pr .im{width:30%;min-width:92px;max-width:120px;min-height:140px}.pgrid .pr{min-height:153px}.pgrid .pr.hs > .bd > .tx{max-height:calc(1.4em * 4 + 8px)}.pr .tx{max-height:calc(1.4em * 6 + 8px);font-size:11.5px;padding:8px 10px 0;margin-bottom:8px}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}.card .meta{padding:7px 8px}.gal div{height:150px}.prof{grid-template-columns:1fr}.prof .ph{max-width:300px}.pgrid{grid-template-columns:1fr}.pr .im{width:30%;min-width:92px;max-width:120px;min-height:140px}.pgrid .pr{min-height:146px}.pgrid .pr.hs > .bd > .tx{max-height:calc(1.4em * 4 + 8px)}.pr .more{height:32.2px}.pr .sb .hd:has(.sbt){height:31.2px}.pr .tx{max-height:calc(1.4em * 6 + 8px);font-size:11.5px;padding:8px 10px 0;margin-bottom:8px}}
 @media(max-width:640px){.gal div{flex:calc(var(--r,.75)*100) 1 calc(var(--r,.75)*150px);max-width:100%}.gal img{width:100%;height:100%}.gal::after{content:'';flex:999 1 0}}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
 .tg{font:600 11px/1.5 var(--sans);border:1px solid var(--fg);padding:0 8px}
@@ -515,7 +517,7 @@ function promptBox(p){
   const cn = p.char_id ? chName(p.char_id) : '';
   const lnk = `<button class="oc-ib ln" data-act="copy" data-k="u${p.id}" title="이 프롬프트만 열리는 링크를 복사해요" aria-label="링크 복사">${ICL_LN}<span class="lt">LINK</span></button>`;
   if(isLocked(p, 'p'+p.id)) return `<div class="pr"><div class="bd"><div class="hd"><span>${numT(p)} · ${esc(p.cat)}${p.title ? ' · ' + esc(p.title) : ''} ${ico('locked')}</span><div>${lnk}</div></div>${lockHtml('p'+p.id)}</div></div>`;
-  return `<div class="pr${show('subs') && (p.subs||[]).length && !PSO.has(p.id) ? ' hs' : ''}">${p.img ? `<div class="im" data-act="zoom" data-src="${esc(p.img)}">${img(p.img,'',p.img_pos)}</div>` : ''}
+  return `<div class="pr${show('subs') && (p.subs||[]).length ? ' hs' : ''}">${p.img ? `<div class="im" data-act="zoom" data-src="${esc(p.img)}">${img(p.img,'',p.img_pos)}</div>` : ''}
   <div class="bd"><div class="hd"><span>${numT(p)} · ${esc(p.cat)}${cn ? ' · ' + esc(cn) : ''}${admin && vis(p) !== 'public' ? ' ' + ico(vis(p)) : ''}</span>
   <div>${admin ? `<button class="oc-tb" data-act="edit-p" data-id="${p.id}">EDIT</button><button class="oc-tb" data-act="del-p" data-id="${p.id}">DEL</button>` : ''}${lnk}<button class="oc-ib cp" data-act="copy" data-k="p${p.id}" aria-label="내용 복사">${ICL_CP}COPY</button></div></div>
   ${p.title ? `<div class="pt">${esc(p.title)}</div>` : ''}<pre class="tx">${esc(p.text)}</pre>${!show('subs') || !(p.subs||[]).length ? '' : PSO.has(p.id) ? p.subs.map((x,i) => subBox(p,x,i,'q')).join('') : `<button class="more" data-act="sub-tg" data-id="${p.id}" aria-expanded="false"><span class="mk">+</span>${p.subs.map((x,i) => `<span class="st">${esc(x.t || 'SUB ' + (i+1))}</span>`).join('')}</button>`}</div></div>`;
