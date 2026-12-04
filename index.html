@@ -322,6 +322,17 @@ h1 .ico{width:.7em;height:.7em;vertical-align:.02em}
 .oc-r.open .oc-f{border-top:2px solid var(--fg)}
 .oc-r .lk{border:0;padding:12px}
 .oc-r.locked .oc-pv{display:none}
+/* OOC 서브: 한 줄씩 쌓고 각각 펼치기 (+ 제목 / − 제목) */
+.oc-subs{cursor:auto}
+.osbar{display:flex;align-items:center;gap:4px;width:100%;height:27px;padding:0 12px;border:0;border-top:1px solid var(--line);background:none;color:var(--fg);text-align:left;cursor:pointer;overflow:hidden}
+.osbar:hover .t{text-decoration:underline;text-underline-offset:3px}
+.osb{border-top:1px solid var(--line)}
+.osb .osh{display:flex;justify-content:space-between;align-items:center;height:27px;padding:0 4px 0 12px}
+.oc-subs .sbt{gap:4px}
+.osbar .mk{font:800 12px/1 var(--mono);display:inline-flex;align-items:center}
+.osbar .t{font:700 11px/1 var(--sans);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.osx{margin:0;padding:0 12px 8px;white-space:pre-wrap;word-break:break-word;font:400 12.5px/1.45 var(--sans);letter-spacing:-.03em;max-height:420px;overflow:auto}
+.oc.one .osbar,.oc.one .osb .osh{padding-left:14px}.oc.one .osx{padding:0 14px 10px;font-size:13.5px;max-height:none}
 /* 링크 화면: 카드 하나 크게 + 다른 OOC */
 .oc.one{display:block;margin-top:6px}
 /* OOC 링크 화면: 메뉴줄 숨기고 550px 메모 */
@@ -499,6 +510,7 @@ const textOf = k => {
   if(k[0]==='l'){ const o = OC.find(x => x.id===+k.slice(1)); return o ? shareUrl('ooc', o) : ''; }
   if(k[0]==='u'){ const p = PR.find(x => x.id===+k.slice(1)); return p ? shareUrl('prompts', p) : ''; }
   if(k[0]==='k'){ const c = CH.find(x => x.id===+k.slice(1)); return c ? shareUrl('c', c) : ''; }
+  if(k[0]==='h'){ const [i,j] = k.slice(1).split('-'); const o = OC.find(o => o.id===+i); return o ? ocSubT(o, +j) : ''; }
   if(k[0]==='g'){ const o = OC.find(o => o.id===+k.slice(1)); return o ? ocText(o) : ''; }
   if(k[0]==='q'){ const [i,j] = k.slice(1).split('-'); const p = PR.find(p => p.id===+i); return ((p && p.subs || [])[+j] || {}).x; }
   if(k[0]==='s'){ const [i,j] = k.slice(1).split('-'); const c = CH.find(c => c.id===+i); return ((c && c.subs || [])[+j] || {}).x; }
@@ -683,6 +695,14 @@ const OSW = new Set();
 const swapUC = t => String(t ?? '').replace(/\{\{\s*(user|char)\s*\}\}/gi, (m, k) => { const n = k.toLowerCase() === 'user' ? 'char' : 'user'; return '{{' + (k === k.toUpperCase() ? n.toUpperCase() : k[0] === k[0].toUpperCase() ? n[0].toUpperCase() + n.slice(1) : n) + '}}'; });
 const hasPH = t => /\{\{\s*(user|char)\s*\}\}/i.test(t || '');
 const ocText = o => OSW.has(o.id) ? swapUC(o.content) : (o.content || '');
+const ocSubT = (o, i) => { const x = ((o.subs || [])[i] || {}).x || ''; return OSW.has(o.id) ? swapUC(x) : x; };
+const OSO = new Set();
+function ocSubs(o){
+  const L = show('subs') ? (o.subs || []) : []; if(!L.length) return '';
+  return `<div class="oc-subs">${L.map((x, i) => { const k = o.id + '-' + i, t = esc(x.t || 'SUB ' + (i+1));
+    return OSO.has(k) ? `<div class="osb"><div class="osh"><button class="sbt" data-act="osub-tg" data-k="${k}" aria-expanded="true"><span class="mk">−</span><span class="t">${t}</span></button><button class="oc-ib cp" data-act="copy" data-k="h${k}" aria-label="서브 내용 복사">${ICL_CP}COPY</button></div><pre class="osx" data-i="${i}">${esc(ocSubT(o, i))}</pre></div>`
+      : `<button class="osbar" data-act="osub-tg" data-k="${k}" aria-expanded="false"><span class="mk">+</span><span class="t">${t}</span></button>`; }).join('')}</div>`;
+}
 async function saveOcTagOrder(){
   const ord = [...document.querySelectorAll('#ochips .chip[data-t]')].map(x => x.dataset.t).filter(t => t !== 'all'), val = JSON.stringify(ord);
   const r = await sb.from('site_settings').upsert({ key: 'ooc_tags', value: val });
@@ -708,7 +728,7 @@ function pageOoc(){
     document.querySelectorAll('#ochips .chip').forEach(x => x.classList.toggle('on', x===b)); drawOoc(); };
   if(admin && OTO && window.Sortable) Sortable.create($('#ochips'), { animation:150, draggable:'.chip[data-t]:not([data-t="all"])', ghostClass:'drag', delay:150, delayOnTouchOnly:true, touchStartThreshold:5, onEnd: saveOcTagOrder });
   /* 카드를 누르면 그 카드만 펼치기/접기 (버튼·입력칸·펼친 본문은 제외) */
-  $('#olist').onclick = e => { const r = e.target.closest('.oc-r'); if(!r || e.target.closest('button,a,input,form,.oc-f') || (r.classList.contains('open') && e.target.closest('.oc-pv'))) return;
+  $('#olist').onclick = e => { const r = e.target.closest('.oc-r'); if(!r || e.target.closest('button,a,input,form,.oc-f,.oc-subs') || (r.classList.contains('open') && e.target.closest('.oc-pv'))) return;
     const was = r.classList.contains('open'); document.querySelectorAll('#olist .oc-r.open').forEach(closeRow); if(!was) openRow(r); };
   drawOoc();
   if(OCGO){ const id = OCGO; OCGO = null; const r = document.querySelector(`#olist .oc-r[data-oid="${id}"]`);
@@ -727,8 +747,8 @@ function ocRow(o, n, open){
     ${lockHtml('o'+o.id)}<div class="oc-f"><span class="oc-len"></span><div class="oc-bar">${lnk}</div></div></div>`;
   const t = ocText(o);
   return `<div class="oc-r${open ? ' open' : ''}" data-oid="${o.id}">${ocNumT(n)}<div class="oc-top"><strong>${esc(o.title)}${vt}</strong></div>${tg}
-    <pre class="oc-pv">${esc(open ? t : t.slice(0, OCPV))}</pre>
-    <div class="oc-f"><span class="oc-len">${t.length}자</span><div class="oc-bar">${hasPH(o.content) ? `<button class="oc-tb${OSW.has(o.id) ? ' on' : ''}" data-act="swap-o" data-id="${o.id}" title="내용 안의 {{user}}와 {{char}} 위치를 서로 바꿔요">{{user}}${SWI}{{char}}</button>` : ''}${admin ? `<button class="oc-tb" data-act="edit-o" data-id="${o.id}">EDIT</button><button class="oc-tb" data-act="del-o" data-id="${o.id}">DEL</button>` : ''}${lnk}<button class="oc-ib cp" data-act="copy" data-k="g${o.id}" aria-label="내용 복사">${ICL_CP}COPY</button></div></div></div>`;
+    <pre class="oc-pv">${esc(open ? t : t.slice(0, OCPV))}</pre>${ocSubs(o)}
+    <div class="oc-f"><span class="oc-len">${t.length}자</span><div class="oc-bar">${hasPH(o.content) || (o.subs || []).some(x => hasPH(x.x)) ? `<button class="oc-tb${OSW.has(o.id) ? ' on' : ''}" data-act="swap-o" data-id="${o.id}" title="내용 안의 {{user}}와 {{char}} 위치를 서로 바꿔요">{{user}}${SWI}{{char}}</button>` : ''}${admin ? `<button class="oc-tb" data-act="edit-o" data-id="${o.id}">EDIT</button><button class="oc-tb" data-act="del-o" data-id="${o.id}">DEL</button>` : ''}${lnk}<button class="oc-ib cp" data-act="copy" data-k="g${o.id}" aria-label="내용 복사">${ICL_CP}COPY</button></div></div></div>`;
 }
 /* 펼치면 본문 전체, 접으면 앞부분만 (긴 글이 많아도 가볍게) */
 function openRow(r){
@@ -742,7 +762,7 @@ function closeRow(r){
 }
 function drawOoc(){
   const s = oq.trim().toLowerCase();
-  const rows = LO().map((o,i) => ({ o, n: i+1 })).filter(({ o }) => (otag==='all' || ocTags(o.tags).includes(otag)) && (!s || ((o.title||'') + ' ' + (isLocked(o, 'o'+o.id) ? '' : o.content||'') + ' ' + (o.tags||'')).toLowerCase().includes(s)));
+  const rows = LO().map((o,i) => ({ o, n: i+1 })).filter(({ o }) => (otag==='all' || ocTags(o.tags).includes(otag)) && (!s || ((o.title||'') + ' ' + (isLocked(o, 'o'+o.id) ? '' : (o.content||'') + ' ' + (o.subs||[]).map(x => (x.t||'') + ' ' + x.x).join(' ')) + ' ' + (o.tags||'')).toLowerCase().includes(s)));
   OCA = ocAll();
   /* 가로 순서: 01 02 03이 첫 줄. 카드를 1·2·3열에 돌아가며 넣고 각 열은 위로 붙여 쌓기 */
   const n = OCN = ocCols(), cols = Array.from({ length: n }, () => []);
@@ -770,6 +790,8 @@ function formOoc(o){
     <label>제목</label><input name="title" value="${esc(o ? o.title : '')}" required autocomplete="off">
     <label>태그 (아래에서 누르거나, 새 태그는 쉼표로 구분해서 입력)</label><input name="tags" value="${esc(o ? o.tags : '')}" autocomplete="off">${tagPick('tags', ocAll())}
     <label>내용 (복사할 내용)</label><textarea class="m" name="content" rows="9" required>${esc(o ? o.content : '')}</textarea>
+    <label>서브 (선택 · 카드 아래에 한 줄씩, 따로 펼치고 복사)</label><div id="subs">${((o && o.subs) || []).map(x => subRow(x)).join('')}</div>
+    <button class="btn" type="button" data-act="add-sub" style="margin-top:6px">+ SUB</button>
     ${visField(o)}
     ${btns('SAVE')}
   </form>`);
@@ -777,6 +799,7 @@ function formOoc(o){
   $('#f').onsubmit = e => { e.preventDefault(); const fd = new FormData(e.target);
     finish(async () => {
       const row = { title: fd.get('title').trim(), tags: fd.get('tags').trim(), content: fd.get('content').trim(), ...await visRow(fd, o) };
+      const subs = await readSubs(); if(subs.length || (o && (o.subs || []).length)) row.subs = subs;
       if(!(o && o.share_key) && !row.share_key) row.share_key = mkKey();
       const r = o ? await sb.from('ooc').update(row).eq('id', o.id) : await sb.from('ooc').insert(row);
       if(r.error) throw r.error;
@@ -1166,6 +1189,7 @@ document.addEventListener('click', async e => {
   if(a==='pin'){ e.preventDefault(); const c = CH.find(x => x.id===id); const r = await sb.from('characters').update({ pinned: !c.pinned }).eq('id', id); if(r.error) return alert('핀 실패: ' + r.error.message); await load(); return pageChars(); }
   if(a==='copy') return copy(b);
   if(a==='close') return closeM();
+  if(a==='osub-tg'){ const k = b.dataset.k, o = OC.find(x => x.id===+k.split('-')[0]), el = b.closest('.oc-subs'); if(!o || !el) return; OSO.has(k) ? OSO.delete(k) : OSO.add(k); el.outerHTML = ocSubs(o); return; }
   if(a==='sub-tg'){ const p = PR.find(x => x.id===id), el = b.closest('.pr'); if(!p || !el) return; PSO.has(id) ? PSO.delete(id) : PSO.add(id); el.outerHTML = promptBox(p); return; }
   if(a==='pc-new'){ if(!confirm('새 링크를 만들면 예전 링크로는 더 이상 persona가 안 보여요. 만들까요?')) return;
     const k = mkKey(), r = await sb.from('site_settings').upsert({ key: 'pc_key', value: k }); if(r.error) return alert('실패: ' + r.error.message);
@@ -1192,7 +1216,7 @@ document.addEventListener('click', async e => {
   if(a==='otag-order'){ OTO = !OTO; return pageOoc(); }
   if(a==='swap-o'){ const k = +b.dataset.id, o = OC.find(x => x.id===k), r = b.closest('.oc-r'); if(!o) return;
     OSW.has(k) ? OSW.delete(k) : OSW.add(k);
-    if(r){ const pv = r.querySelector('.oc-pv'); if(pv) pv.textContent = r.classList.contains('open') ? ocText(o) : ocText(o).slice(0, OCPV); }
+    if(r){ const pv = r.querySelector('.oc-pv'); if(pv) pv.textContent = r.classList.contains('open') ? ocText(o) : ocText(o).slice(0, OCPV); r.querySelectorAll('.osx').forEach(x => x.textContent = ocSubT(o, +x.dataset.i)); }
     b.classList.toggle('on', OSW.has(k)); return; }
   if(a==='new-o') return formOoc();
   if(a==='edit-o') return formOoc(OC.find(o => o.id===id));
