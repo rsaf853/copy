@@ -411,6 +411,22 @@ nav a:not(.on):hover{color:var(--fg);color:color-mix(in srgb,var(--fg) 70%,var(-
 @media(max-width:640px){
 [data-v=a] .sp .sim:not(.no){min-height:128px}
 }
+/* 프롬프트 공유 화면 */
+.psh{border:1px solid var(--fg);border-top:6px solid var(--fg);background:var(--bg)}
+.psh.nb{border-top-width:1px}
+.ps-hero{position:relative;background:var(--soft);cursor:zoom-in;line-height:0}
+.ps-hero img{display:block;width:100%;height:auto;max-height:min(78vh,680px);object-fit:contain;margin:0 auto}
+.ps-st{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--fg);color:var(--bg);padding:9px 14px;line-height:1.4}
+.ps-hero .ps-st{position:absolute;left:0;right:0;bottom:0}
+.ps-st .t{font:800 14px var(--sans);letter-spacing:-.035em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-st em{font:700 11px var(--mono);font-style:normal;letter-spacing:0;opacity:.7;flex:none;white-space:nowrap}
+.ps-tx{margin:0;padding:12px 14px;font:400 12.5px/1.7 var(--mono);letter-spacing:0;white-space:pre-wrap;word-break:break-word;color:var(--fg)}
+.ps-sub{border-top:1px solid var(--line)}
+.ps-sh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 10px 3px 14px;background:var(--soft)}
+.ps-sh b{font:700 11.5px var(--sans);letter-spacing:-.02em;min-width:0}
+.ps-sub .ps-tx{padding-top:8px}
+.psh .oc-f{border-top:2px solid var(--fg);padding:2px 4px 2px 14px}
+@media(max-width:640px){.ps-hero img{max-height:min(70vh,560px)}}
 </style>
 </head>
 <body>
@@ -700,12 +716,23 @@ function list(){
 }
 
 /* 프롬프트 하나만 보여주는 페이지: #/prompts/번호 (공유용 링크) */
+/* 프롬프트 공유 화면: 사진은 위에 크게(원본 비율) + 검은 제목띠, 본문 전체, 서브 펼침, 하단 바 (OOC 공유 화면과 같은 틀) */
+function promptShare(p){
+  const cn = p.char_id ? chName(p.char_id) : '', ttl = p.title || p.cat || '';
+  const meta = [numT(p), p.title ? p.cat : '', cn].filter(Boolean).map(esc).join(' · ') + (admin && vis(p) !== 'public' ? ' ' + ico(vis(p)) : '');
+  const strip = `<div class="ps-st${p.img ? '' : ' st'}"><span class="t">${esc(ttl)}</span><em>${meta}</em></div>`;
+  const subs = show('subs') ? (p.subs || []) : [];
+  const lnk = `<button class="oc-ib ln" data-act="copy" data-k="u${p.id}" title="이 프롬프트만 열리는 링크를 복사해요" aria-label="링크 복사">${ICL_LN}<span class="lt">LINK</span></button>`;
+  return `<div class="psh${p.img ? '' : ' nb'}">${p.img ? `<div class="ps-hero" data-act="zoom" data-src="${esc(p.img)}"><img src="${esc(p.img)}" alt="" loading="lazy">${strip}</div>` : strip}
+  <pre class="ps-tx">${esc(p.text)}</pre>${subs.map((x,i) => `<div class="ps-sub"><div class="ps-sh"><b>${esc(x.t || 'SUB ' + (i+1))}</b><button class="oc-ib cp" data-act="copy" data-k="q${p.id}-${i}" aria-label="내용 복사">${ICL_CP}COPY</button></div><pre class="ps-tx">${esc(x.x)}</pre></div>`).join('')}
+  <div class="oc-f"><span class="oc-len">${(p.text || '').length}자</span><div class="oc-bar">${admin ? `<button class="oc-tb" data-act="edit-p" data-id="${p.id}">EDIT</button><button class="oc-tb" data-act="del-p" data-id="${p.id}">DEL</button>` : ''}${lnk}<button class="oc-ib cp" data-act="copy" data-k="p${p.id}" aria-label="내용 복사">${ICL_CP}COPY</button></div></div></div>`;
+}
 function pagePromptOne(id){
   const p = byKey(PR, id);
   /* OOC 링크 화면과 같은 메모 모양 */
   const hd = sub => `<div class="memo-hd"><span class="memo-logo">r♡sie <span>archive</span></span><small>${sub}</small></div>`;
   if(!p){ app.innerHTML = `<div class="memo">${hd('NOT FOUND')}<p class="empty">없는 항목이에요. 지워졌거나 링크가 잘못됐을 수 있어요.</p></div>`; return; }
-  app.innerHTML = `<div class="memo">${hd('')}<div class="pgrid one">${promptBox(p)}</div><p class="memo-nt">${num(p) ? `PROMPT #${num(p)}/${LP().length}` : 'LINK ONLY'} · no redistribution</p></div>`;
+  app.innerHTML = `<div class="memo">${hd('')}${isLocked(p, 'p'+p.id) ? `<div class="pgrid one">${promptBox(p)}</div>` : promptShare(p)}<p class="memo-nt">${num(p) ? `PROMPT #${num(p)}/${LP().length}` : 'LINK ONLY'} · no redistribution</p></div>`;
 }
 
 const ocTags = s => String(s ?? '').split(/[,，#]+/).map(x => x.trim()).filter(Boolean);
