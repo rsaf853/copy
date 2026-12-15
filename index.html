@@ -393,6 +393,12 @@ nav a:not(.on):hover{color:var(--fg);color:color-mix(in srgb,var(--fg) 70%,var(-
 .oc-tray .tk-k{font:800 11px var(--mono);margin-right:2px;letter-spacing:0}
 .tcc{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);padding:1px 9px;font:600 12.5px var(--sans);color:var(--fg)}
 .tcc:hover{border-color:var(--fg)}
+.tcc.m{font:700 11.5px var(--mono);letter-spacing:0}
+.tcw{display:inline-flex}
+.tcw .tcc{border-right:0}
+.tcd{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line);padding:1px 6px;font:700 11px var(--mono);color:var(--mut)}
+.tcd:hover{border-color:var(--fg);color:var(--fg)}
+.tcd.sel{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .tcc.sel{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:800}
 .oc-tray input{all:unset;box-sizing:border-box;width:110px;border-bottom:1px solid var(--fg);padding:3px 2px;font:700 13px var(--sans);background:none;color:var(--fg)}
 .oc-tray input:focus{border-bottom-width:2px;padding-bottom:2px}
@@ -721,6 +727,7 @@ const hasPH = t => /\{\{\s*(user|char)\s*\}\}/i.test(t || '');
 const ocText = o => repUC(o, OSW.has(o.id) ? swapUC(o.content) : (o.content || ''));
 const ocSubT = (o, i) => { const x = ((o.subs || [])[i] || {}).x || ''; return repUC(o, OSW.has(o.id) ? swapUC(x) : x); };
 const orecGet = () => { try{ return JSON.parse(localStorage.getItem('orec') || '[]'); }catch(_){ return []; } };
+const orecDel = v => { try{ localStorage.setItem('orec', JSON.stringify(orecGet().filter(x => x !== v))); }catch(_){} };
 const orecAdd = v => { try{ localStorage.setItem('orec', JSON.stringify([v, ...orecGet().filter(x => x !== v)].slice(0, 6))); }catch(_){} };
 function ocPvHtml(o){
   const raw = OSW.has(o.id) ? swapUC(o.content) : (o.content || ''), r = OREP[o.id] || {};
@@ -730,7 +737,7 @@ function ocPvHtml(o){
 }
 function ocTray(o){
   if(!OSEL) return ''; const k = OSEL, cur = (OREP[o.id] || {})[k] || '';
-  return `<div class="oc-tray"><span class="tk-k">{{${k}}}</span><button type="button" class="tcc${cur ? '' : ' sel'}" data-act="tk-set" data-k="${k}" data-v="">원문</button>${orecGet().map(v => `<button type="button" class="tcc${cur === v ? ' sel' : ''}" data-act="tk-set" data-k="${k}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}<input type="text" maxlength="30" placeholder="이름" autocomplete="off" aria-label="${k} 대신 쓸 내용"><button type="button" class="tok" data-act="tk-in" data-k="${k}">적용</button></div>`;
+  return `<div class="oc-tray"><button type="button" class="tcc m${cur ? '' : ' sel'}" data-act="tk-set" data-k="${k}" data-v="" aria-label="원래대로">{{${k}}}</button>${orecGet().map(v => `<span class="tcw"><button type="button" class="tcc${cur === v ? ' sel' : ''}" data-act="tk-set" data-k="${k}" data-v="${esc(v)}">${esc(v)}</button><button type="button" class="tcd${cur === v ? ' sel' : ''}" data-act="tk-del" data-v="${esc(v)}" aria-label="${esc(v)} 지우기">×</button></span>`).join('')}<input type="text" maxlength="30" placeholder="이름" autocomplete="off" aria-label="${k} 대신 쓸 내용"><button type="button" class="tok" data-act="tk-in" data-k="${k}">적용</button></div>`;
 }
 function ocOneRefresh(r){
   const o = OC.find(x => String(x.id) === r.dataset.oid), pv = r.querySelector('.oc-pv'); if(!o || !pv) return;
@@ -825,7 +832,7 @@ function pageOocOne(id){
   if(!o){ app.innerHTML = `<div class="memo">${hd('NOT FOUND')}<p class="empty">없는 항목이에요. 지워졌거나 링크가 잘못됐을 수 있어요.</p></div>`; return; }
   const pos = i < 0 ? 'LINK ONLY' : `OOC ${String(i+1).padStart(2,'0')}/${String(LO().length).padStart(2,'0')}`;
   app.innerHTML = `<div class="memo">${hd('')}
-  <div class="oc one">${ocRow(o, i < 0 ? '–' : i+1, true, true)}</div><p class="memo-nt">${pos} · 2차 공유 ok</p></div>`;
+  <div class="oc one">${ocRow(o, i < 0 ? '–' : i+1, true, true)}</div><p class="memo-nt">${pos} · 2차 공유 OK</p></div>`;
 }
 function formOoc(o){
   openM(`<h3>${o ? 'OOC 수정' : 'OOC 추가'}</h3>
@@ -1259,6 +1266,7 @@ document.addEventListener('click', async e => {
   if(a==='del-sub') return b.closest('.sr').remove();
   if(a==='otag-order'){ OTO = !OTO; return pageOoc(); }
   if(a==='tk'){ const r = b.closest('.oc-r'); if(!r) return; OSEL = OSEL === b.dataset.k ? null : b.dataset.k; return ocOneRefresh(r); }
+  if(a==='tk-del'){ const r = b.closest('.oc-r'); orecDel(b.dataset.v); if(r) ocOneRefresh(r); return; }
   if(a==='tk-set' || a==='tk-in'){ const r = b.closest('.oc-r'), o = r && OC.find(x => String(x.id) === r.dataset.oid); if(!o) return;
     const v = a==='tk-set' ? (b.dataset.v || '') : b.parentNode.querySelector('input').value.trim();
     if(a==='tk-in' && !v) return; (OREP[o.id] = OREP[o.id] || {})[b.dataset.k] = v || null; if(v) orecAdd(v); return ocOneRefresh(r); }
