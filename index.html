@@ -337,6 +337,7 @@ h1 .ico{width:.7em;height:.7em;vertical-align:.02em}
 .oc.one{display:block;margin-top:6px}
 /* OOC 링크 화면: 메뉴줄 숨기고 550px 메모 */
 body.is-memo header{display:none}
+body.is-memo{overflow-x:clip}
 .memo{max-width:550px;margin:0 auto;padding-top:6px}
 @media(max-width:640px){.memo{padding-top:1px}body.is-memo main{padding-top:14px}}
 .memo-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:16px;padding:0 2px 0 0}
@@ -389,7 +390,7 @@ nav a:not(.on):hover{color:var(--fg);color:color-mix(in srgb,var(--fg) 70%,var(-
 .tk:hover{background:var(--fg);color:var(--bg)}
 .tk.on{outline:1.5px solid var(--fg);outline-offset:0}
 .tkw{position:relative;display:inline-block}
-.tp{position:absolute;top:100%;left:0;margin-top:8px;width:236px;background:var(--bg);color:var(--fg);border:2px solid var(--fg);box-shadow:4px 4px 0 var(--fg);z-index:30;font:500 13px/1.4 var(--sans);letter-spacing:-.02em;white-space:normal;text-align:left;cursor:auto}
+.tp{position:absolute;top:100%;left:0;margin-top:8px;width:min(236px,calc(100vw - 56px));background:var(--bg);color:var(--fg);border:2px solid var(--fg);box-shadow:4px 4px 0 var(--fg);z-index:30;font:500 13px/1.4 var(--sans);letter-spacing:-.02em;white-space:normal;text-align:left;cursor:auto}
 .tp.up{top:auto;bottom:100%;margin:0 0 8px}
 .tp-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 12px;border-bottom:1px solid var(--fg)}
 .tp-h b{font:800 13px var(--sans);letter-spacing:-.03em}
@@ -777,9 +778,12 @@ function ocPop(o, k){
 }
 function ocPopFit(r){
   const pop = r.querySelector('.tp'); if(!pop) return;
+  const card = r.getBoundingClientRect(), vv = window.visualViewport, vh = vv ? vv.height : innerHeight;
   const rc = pop.getBoundingClientRect(), tb = pop.parentNode.querySelector('.tk').getBoundingClientRect();
-  pop.style.left = Math.min(0, innerWidth - 8 - rc.right) + 'px';
-  if(rc.bottom > innerHeight - 8 && tb.top > rc.height + 16) pop.classList.add('up');
+  const maxR = Math.min(card.right - 8, (vv ? vv.offsetLeft + vv.width : innerWidth) - 8), minL = Math.max(card.left + 8, 8);
+  let dx = 0; if(rc.right > maxR) dx = maxR - rc.right; if(rc.left + dx < minL) dx = minL - rc.left;
+  pop.style.left = dx + 'px';
+  if(rc.bottom > vh - 8 && tb.top > rc.height + 16) pop.classList.add('up');
 }
 function ocOneRefresh(r){
   const o = OC.find(x => String(x.id) === r.dataset.oid), pv = r.querySelector('.oc-pv'); if(!o || !pv) return;
