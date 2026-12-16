@@ -387,25 +387,31 @@ nav a:not(.on):hover{color:var(--fg);color:color-mix(in srgb,var(--fg) 70%,var(-
 .tk{all:unset;cursor:pointer;display:inline;box-sizing:border-box;font:500 .92em var(--mono);letter-spacing:0;color:var(--fg);border:0;background:color-mix(in srgb,var(--fg) var(--tkp,6%),var(--bg));padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .tk.r{font:800 1em var(--sans);letter-spacing:inherit;border:0;background:none;padding:0;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.2em;text-decoration-skip-ink:none}
 .tk:hover{background:var(--fg);color:var(--bg)}
-.tk.on{outline:2px solid var(--fg);outline-offset:1px}
+.tk.on{outline:1.5px solid var(--fg);outline-offset:0}
+.tkw{position:relative;display:inline-block}
+.tp{position:absolute;top:100%;left:0;margin-top:8px;width:236px;background:var(--bg);color:var(--fg);border:2px solid var(--fg);box-shadow:4px 4px 0 var(--fg);z-index:30;font:500 13px/1.4 var(--sans);letter-spacing:-.02em;white-space:normal;text-align:left;cursor:auto}
+.tp.up{top:auto;bottom:100%;margin:0 0 8px}
+.tp-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 12px;border-bottom:1px solid var(--fg)}
+.tp-h b{font:800 13px var(--sans);letter-spacing:-.03em}
+.tp-h i{font:500 11px var(--mono);font-style:normal;color:var(--mut);letter-spacing:0}
+.tp-i{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.tp-n{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font:500 13px var(--sans);color:var(--fg)}
+.tp-n.m{font:700 12px var(--mono);letter-spacing:0}
+.tp-n small{font:500 10px var(--mono);color:var(--mut);letter-spacing:0}
+.tp-x{all:unset;box-sizing:border-box;cursor:pointer;padding:0 12px;display:flex;align-items:center;font:700 12px var(--mono);color:var(--mut)}
+.tp-n:hover,.tp-x:hover{background:var(--soft)}
+.tp-x:hover{color:var(--fg)}
+.tp-i.sel .tp-n,.tp-i.sel .tp-x{background:var(--fg);color:var(--bg);font-weight:700}
+.tp-i.sel .tp-n small{color:var(--bg);opacity:.6}
+.tp-in{display:flex;gap:10px;align-items:center;padding:8px 12px}
+.tp-in input{all:unset;box-sizing:border-box;flex:1;min-width:0;border-bottom:1px solid var(--fg);padding:5px 2px;font:700 13px var(--sans);color:var(--fg);background:none}
+.tp-in input:focus{border-bottom-width:2px;padding-bottom:4px}
+.tp-in input::placeholder{color:color-mix(in srgb,var(--fg) 28%,var(--bg));font-weight:500;opacity:1}
+.tp-ok{all:unset;box-sizing:border-box;cursor:pointer;font:800 11px var(--mono);letter-spacing:0;background:var(--fg);color:var(--bg);padding:6px 12px;flex:none}
+.oc.one .oc-pv{overflow:visible}
+.oc.one .oc-r{overflow:visible}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tkp:20%}}
 :root[data-theme="dark"]{--tkp:20%}
-.oc-tray{margin:0 12px 10px;border:2px solid var(--fg);padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;cursor:auto}
-.oc.one .oc-tray{margin:0 14px 12px}
-.oc-tray .tk-k{font:800 11px var(--mono);margin-right:2px;letter-spacing:0}
-.tcc{all:unset;box-sizing:border-box;cursor:pointer;height:22px;display:inline-flex;align-items:center;border:1px solid var(--line);padding:0 9px;font:600 12.5px var(--sans);color:var(--fg)}
-.tcc:hover{border-color:var(--fg)}
-.tcc.m{font:700 11.5px var(--mono);letter-spacing:0;padding:0 4px}
-.tcw{display:inline-flex}
-.tcw .tcc{border-right:0}
-.tcd{all:unset;box-sizing:border-box;cursor:pointer;height:22px;display:inline-flex;align-items:center;border:1px solid var(--line);padding:0 6px;font:700 11px var(--mono);color:var(--mut)}
-.tcd:hover{border-color:var(--fg);color:var(--fg)}
-.tcd.sel{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.tcc.sel{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:800}
-.oc-tray input{all:unset;box-sizing:border-box;width:110px;height:22px;border-bottom:1px solid var(--fg);padding:0 2px;font:700 13px/20px var(--sans);background:none;color:var(--fg)}
-.oc-tray input:focus{border-bottom-width:2px;line-height:19px}
-.oc-tray input::placeholder{color:color-mix(in srgb,var(--fg) 28%,var(--bg));font-weight:500;opacity:1}
-.oc-tray .tok{all:unset;box-sizing:border-box;cursor:pointer;height:22px;display:inline-flex;align-items:center;font:800 11px var(--mono);letter-spacing:0;background:var(--fg);color:var(--bg);padding:0 10px}
 /* 서브 프롬프트 사진 칸이 카드 높이만큼 끝까지 차서 아래 여백이 안 생기게 (사진이 더 작아지진 않게 최소 높이는 유지) */
 [data-v=a] .sp .sim:not(.no){align-self:stretch;aspect-ratio:auto;min-height:160px}
 @media(max-width:640px){
@@ -750,7 +756,7 @@ const ICL_CP = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strok
 const SWI = '<svg class="swi" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M3 6h14M14 3l3 3-3 3M17 14H3M6 11l-3 3 3 3"/></svg>';
 const OSW = new Set();
 /* 공유 화면 치환: {{char}}/{{user}}를 방문자가 입력한 이름으로 (이 탭에서만 유지) */
-const OREP = {}; let OSEL = null;
+const OREP = {}; let OSEL = null, OAT = -1;
 const repUC = (o, t) => { const r = OREP[o.id]; return r ? t.replace(/\{\{\s*(user|char)\s*\}\}/gi, (m, k) => r[k.toLowerCase()] || m) : t; };
 const swapUC = t => String(t ?? '').replace(/\{\{\s*(user|char)\s*\}\}/gi, (m, k) => { const n = k.toLowerCase() === 'user' ? 'char' : 'user'; return '{{' + (k === k.toUpperCase() ? n.toUpperCase() : k[0] === k[0].toUpperCase() ? n[0].toUpperCase() + n.slice(1) : n) + '}}'; });
 const hasPH = t => /\{\{\s*(user|char)\s*\}\}/i.test(t || '');
@@ -760,21 +766,27 @@ const orecGet = () => { try{ return JSON.parse(localStorage.getItem('orec') || '
 const orecDel = v => { try{ localStorage.setItem('orec', JSON.stringify(orecGet().filter(x => x !== v))); }catch(_){} };
 const orecAdd = v => { try{ localStorage.setItem('orec', JSON.stringify([v, ...orecGet().filter(x => x !== v)].slice(0, 6))); }catch(_){} };
 function ocPvHtml(o){
-  const raw = OSW.has(o.id) ? swapUC(o.content) : (o.content || ''), r = OREP[o.id] || {};
+  const raw = OSW.has(o.id) ? swapUC(o.content) : (o.content || ''), r = OREP[o.id] || {}; let n = 0;
   return raw.split(/(\{\{\s*(?:user|char)\s*\}\})/i).map(p => { const m = /^\{\{\s*(user|char)\s*\}\}$/i.exec(p); if(!m) return esc(p);
-    const k = m[1].toLowerCase(), v = r[k];
-    return `<button type="button" class="tk${v ? ' r' : ''}${OSEL === k ? ' on' : ''}" data-act="tk" data-k="${k}">${esc(v || p)}</button>`; }).join('');
+    const k = m[1].toLowerCase(), v = r[k], i = n++, here = OSEL === k && OAT === i;
+    return `<span class="tkw"><button type="button" class="tk${v ? ' r' : ''}${OSEL === k ? ' on' : ''}" data-act="tk" data-k="${k}" data-i="${i}">${esc(v || p)}</button>${here ? ocPop(o, k) : ''}</span>`; }).join('');
 }
-function ocTray(o){
-  if(!OSEL) return ''; const k = OSEL, cur = (OREP[o.id] || {})[k] || '';
-  return `<div class="oc-tray"><button type="button" class="tcc m${cur ? '' : ' sel'}" data-act="tk-set" data-k="${k}" data-v="" aria-label="원래대로">{{${k}}}</button>${orecGet().map(v => `<span class="tcw"><button type="button" class="tcc${cur === v ? ' sel' : ''}" data-act="tk-set" data-k="${k}" data-v="${esc(v)}">${esc(v)}</button><button type="button" class="tcd${cur === v ? ' sel' : ''}" data-act="tk-del" data-v="${esc(v)}" aria-label="${esc(v)} 지우기">×</button></span>`).join('')}<input type="text" maxlength="30" placeholder="이름" autocomplete="off" aria-label="${k} 대신 쓸 내용"><button type="button" class="tok" data-act="tk-in" data-k="${k}">적용</button></div>`;
+function ocPop(o, k){
+  const cur = (OREP[o.id] || {})[k] || '';
+  return `<div class="tp"><div class="tp-h"><b>이름 변경</b><i>{{${k}}}</i></div><div class="tp-i${cur ? '' : ' sel'}"><button type="button" class="tp-n m" data-act="tk-set" data-k="${k}" data-v=""><span>{{${k}}}</span><small>원래대로</small></button></div>${orecGet().map(v => `<div class="tp-i${cur === v ? ' sel' : ''}"><button type="button" class="tp-n" data-act="tk-set" data-k="${k}" data-v="${esc(v)}"><span>${esc(v)}</span></button><button type="button" class="tp-x" data-act="tk-del" data-v="${esc(v)}" aria-label="${esc(v)} 지우기">×</button></div>`).join('')}<div class="tp-in"><input type="text" maxlength="30" placeholder="이름" autocomplete="off" aria-label="${k} 대신 쓸 이름"><button type="button" class="tp-ok" data-act="tk-in" data-k="${k}">적용</button></div></div>`;
+}
+function ocPopFit(r){
+  const pop = r.querySelector('.tp'); if(!pop) return;
+  const rc = pop.getBoundingClientRect(), tb = pop.parentNode.querySelector('.tk').getBoundingClientRect();
+  pop.style.left = Math.min(0, innerWidth - 8 - rc.right) + 'px';
+  if(rc.bottom > innerHeight - 8 && tb.top > rc.height + 16) pop.classList.add('up');
 }
 function ocOneRefresh(r){
   const o = OC.find(x => String(x.id) === r.dataset.oid), pv = r.querySelector('.oc-pv'); if(!o || !pv) return;
-  pv.innerHTML = ocPvHtml(o); const old = r.querySelector('.oc-tray'); if(old) old.remove();
-  pv.insertAdjacentHTML('afterend', ocTray(o));
+  pv.innerHTML = ocPvHtml(o);
   r.querySelectorAll('.osx').forEach(x => x.textContent = ocSubT(o, +x.dataset.i));
   const ln = r.querySelector('.oc-len'); if(ln) ln.textContent = ocText(o).length + '자';
+  ocPopFit(r);
 }
 const OSO = new Set();
 function ocSubs(o){
@@ -827,7 +839,7 @@ function ocRow(o, n, open, one){
     ${lockHtml('o'+o.id)}<div class="oc-f"><span class="oc-len"></span><div class="oc-bar">${lnk}</div></div></div>`;
   const t = ocText(o);
   return `<div class="oc-r${open ? ' open' : ''}" data-oid="${o.id}">${ocNumT(n)}<div class="oc-top"><strong>${esc(o.title)}${vt}</strong></div>${tg}
-    <pre class="oc-pv">${one ? ocPvHtml(o) : esc(open ? t : t.slice(0, OCPV))}</pre>${one ? ocTray(o) : ''}${ocSubs(o)}
+    <pre class="oc-pv">${one ? ocPvHtml(o) : esc(open ? t : t.slice(0, OCPV))}</pre>${ocSubs(o)}
     <div class="oc-f"><span class="oc-len">${t.length}자</span><div class="oc-bar">${hasPH(o.content) || (o.subs || []).some(x => hasPH(x.x)) ? `<button class="oc-tb${OSW.has(o.id) ? ' on' : ''}" data-act="swap-o" data-id="${o.id}" title="내용 안의 {{user}}와 {{char}} 위치를 서로 바꿔요">{{user}}${SWI}{{char}}</button>` : ''}${admin ? `<button class="oc-tb" data-act="edit-o" data-id="${o.id}">EDIT</button><button class="oc-tb" data-act="del-o" data-id="${o.id}">DEL</button>` : ''}${lnk}<button class="oc-ib cp" data-act="copy" data-k="g${o.id}" aria-label="내용 복사">${ICL_CP}COPY</button></div></div></div>`;
 }
 /* 펼치면 본문 전체, 접으면 앞부분만 (긴 글이 많아도 가볍게) */
@@ -1246,7 +1258,9 @@ function copy(b){
     document.body.appendChild(a); a.select(); try{ document.execCommand('copy'); }catch(_){} a.remove(); done(); };
   (navigator.clipboard && window.isSecureContext) ? navigator.clipboard.writeText(t).then(done, fb) : fb();
 }
-document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches && e.target.matches('.oc-tray input')){ e.preventDefault(); const b = e.target.parentNode.querySelector('[data-act="tk-in"]'); if(b) b.click(); } });
+document.addEventListener('click', e => { if(OSEL && !e.target.closest('.tp,.tk')){ OSEL = null; const r = document.querySelector('.oc.one .oc-r'); if(r) ocOneRefresh(r); } });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && OSEL){ OSEL = null; const r = document.querySelector('.oc.one .oc-r'); if(r) ocOneRefresh(r); } });
+document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches && e.target.matches('.tp input')){ e.preventDefault(); const b = e.target.parentNode.querySelector('[data-act="tk-in"]'); if(b) b.click(); } });
 /* 잠금 해제 폼 */
 document.addEventListener('submit', async e => {
   const f = e.target.closest('form[data-lk]'); if(!f) return; e.preventDefault();
@@ -1295,11 +1309,12 @@ document.addEventListener('click', async e => {
   if(a==='add-sub') return $('#subs').insertAdjacentHTML('beforeend', subRow({}, !!$('#subs').dataset.ph));
   if(a==='del-sub') return b.closest('.sr').remove();
   if(a==='otag-order'){ OTO = !OTO; return pageOoc(); }
-  if(a==='tk'){ const r = b.closest('.oc-r'); if(!r) return; OSEL = OSEL === b.dataset.k ? null : b.dataset.k; return ocOneRefresh(r); }
+  if(a==='tk'){ const r = b.closest('.oc-r'); if(!r) return; const k = b.dataset.k, i = +b.dataset.i;
+    if(OSEL === k && OAT === i) OSEL = null; else { OSEL = k; OAT = i; } return ocOneRefresh(r); }
   if(a==='tk-del'){ const r = b.closest('.oc-r'); orecDel(b.dataset.v); if(r) ocOneRefresh(r); return; }
   if(a==='tk-set' || a==='tk-in'){ const r = b.closest('.oc-r'), o = r && OC.find(x => String(x.id) === r.dataset.oid); if(!o) return;
     const v = a==='tk-set' ? (b.dataset.v || '') : b.parentNode.querySelector('input').value.trim();
-    if(a==='tk-in' && !v) return; (OREP[o.id] = OREP[o.id] || {})[b.dataset.k] = v || null; if(v) orecAdd(v); return ocOneRefresh(r); }
+    if(a==='tk-in' && !v) return; (OREP[o.id] = OREP[o.id] || {})[b.dataset.k] = v || null; if(v) orecAdd(v); OSEL = null; return ocOneRefresh(r); }
   if(a==='swap-o'){ const k = +b.dataset.id, o = OC.find(x => x.id===k), r = b.closest('.oc-r'); if(!o) return;
     OSW.has(k) ? OSW.delete(k) : OSW.add(k);
     if(r && r.closest('.oc.one')){ ocOneRefresh(r); b.classList.toggle('on', OSW.has(k)); return; }
