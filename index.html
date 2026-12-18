@@ -338,6 +338,7 @@ h1 .ico{width:.7em;height:.7em;vertical-align:.02em}
 /* OOC 링크 화면: 메뉴줄 숨기고 550px 메모 */
 body.is-memo header{display:none}
 body.is-memo{overflow-x:clip}
+html:has(body.is-memo){overflow-x:hidden}
 .memo{max-width:550px;margin:0 auto;padding-top:6px}
 @media(max-width:640px){.memo{padding-top:1px}body.is-memo main{padding-top:14px}}
 .memo-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:16px;padding:0 2px 0 0}
@@ -390,8 +391,7 @@ nav a:not(.on):hover{color:var(--fg);color:color-mix(in srgb,var(--fg) 70%,var(-
 .tk:hover{background:var(--fg);color:var(--bg)}
 .tk.on{outline:1.5px solid var(--fg);outline-offset:0}
 .tkw{position:relative;display:inline-block}
-.tp{position:absolute;top:100%;left:0;margin-top:8px;width:min(236px,calc(100vw - 56px));background:var(--bg);color:var(--fg);border:2px solid var(--fg);box-shadow:4px 4px 0 var(--fg);z-index:30;font:500 13px/1.4 var(--sans);letter-spacing:-.02em;white-space:normal;text-align:left;cursor:auto}
-.tp.up{top:auto;bottom:100%;margin:0 0 8px}
+.tp{position:fixed;top:0;left:0;margin:0;width:min(236px,calc(100vw - 16px));background:var(--bg);color:var(--fg);border:2px solid var(--fg);box-shadow:4px 4px 0 var(--fg);z-index:30;font:500 13px/1.4 var(--sans);letter-spacing:-.02em;white-space:normal;text-align:left;cursor:auto}
 .tp-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 12px;border-bottom:1px solid var(--fg)}
 .tp-h b{font:800 13px var(--sans);letter-spacing:-.03em}
 .tp-h i{font:500 11px var(--mono);font-style:normal;color:var(--mut);letter-spacing:0}
@@ -774,23 +774,28 @@ function ocPvHtml(o){
 }
 function ocPop(o, k){
   const cur = (OREP[o.id] || {})[k] || '';
-  return `<div class="tp"><div class="tp-h"><b>이름 변경</b><i>{{${k}}}</i></div><div class="tp-i${cur ? '' : ' sel'}"><button type="button" class="tp-n m" data-act="tk-set" data-k="${k}" data-v=""><span>{{${k}}}</span><small>원래대로</small></button></div>${orecGet().map(v => `<div class="tp-i${cur === v ? ' sel' : ''}"><button type="button" class="tp-n" data-act="tk-set" data-k="${k}" data-v="${esc(v)}"><span>${esc(v)}</span></button><button type="button" class="tp-x" data-act="tk-del" data-v="${esc(v)}" aria-label="${esc(v)} 지우기">×</button></div>`).join('')}<div class="tp-in"><input type="text" maxlength="30" placeholder="이름" autocomplete="off" aria-label="${k} 대신 쓸 이름"><button type="button" class="tp-ok" data-act="tk-in" data-k="${k}">적용</button></div></div>`;
+  return `<div class="tp"><div class="tp-h"><b>이름 변경</b><i>{{${k}}}</i></div><div class="tp-i${cur ? '' : ' sel'}"><button type="button" class="tp-n m" data-act="tk-set" data-k="${k}" data-v=""><span>{{${k}}}</span><small>원래대로</small></button></div>${orecGet().map(v => `<div class="tp-i${cur === v ? ' sel' : ''}"><button type="button" class="tp-n" data-act="tk-set" data-k="${k}" data-v="${esc(v)}"><span>${esc(v)}</span></button><button type="button" class="tp-x" data-act="tk-del" data-v="${esc(v)}" aria-label="${esc(v)} 지우기">×</button></div>`).join('')}<div class="tp-in"><input type="text" maxlength="30" placeholder="이름" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="${k} 대신 쓸 이름"><button type="button" class="tp-ok" data-act="tk-in" data-k="${k}">적용</button></div></div>`;
 }
-function ocPopFit(r){
-  const pop = r.querySelector('.tp'); if(!pop) return;
-  const card = r.getBoundingClientRect(), vv = window.visualViewport, vh = vv ? vv.height : innerHeight;
-  const rc = pop.getBoundingClientRect(), tb = pop.parentNode.querySelector('.tk').getBoundingClientRect();
-  const maxR = Math.min(card.right - 8, (vv ? vv.offsetLeft + vv.width : innerWidth) - 8), minL = Math.max(card.left + 8, 8);
-  let dx = 0; if(rc.right > maxR) dx = maxR - rc.right; if(rc.left + dx < minL) dx = minL - rc.left;
-  pop.style.left = dx + 'px';
-  if(rc.bottom > vh - 8 && tb.top > rc.height + 16) pop.classList.add('up');
+function ocPopFit(){
+  const pop = document.querySelector('.oc.one .tp'); if(!pop) return;
+  const tb = pop.parentNode.querySelector('.tk').getBoundingClientRect();
+  const vv = window.visualViewport, L = vv ? vv.offsetLeft : 0, T = vv ? vv.offsetTop : 0, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight;
+  const pw = pop.offsetWidth, ph = pop.offsetHeight, m = 8;
+  const cd = pop.closest('.oc-r').getBoundingClientRect(); let lo = Math.max(L + m, cd.left + m), hi = Math.min(L + W - m, cd.right - m) - pw; if(hi < lo) hi = lo;
+  const left = Math.max(lo, Math.min(tb.left, hi));
+  let top = tb.bottom + 8;
+  if(top + ph > T + H - m){ const up = tb.top - 8 - ph; top = up >= T + m ? up : Math.max(T + m, T + H - m - ph); }
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
 }
+let _opf = 0; const ocPopFitSoon = () => { if(_opf) return; _opf = requestAnimationFrame(() => { _opf = 0; ocPopFit(); }); };
+addEventListener('scroll', ocPopFitSoon, true); addEventListener('resize', ocPopFitSoon);
+if(window.visualViewport){ visualViewport.addEventListener('resize', ocPopFitSoon); visualViewport.addEventListener('scroll', ocPopFitSoon); }
 function ocOneRefresh(r){
   const o = OC.find(x => String(x.id) === r.dataset.oid), pv = r.querySelector('.oc-pv'); if(!o || !pv) return;
   pv.innerHTML = ocPvHtml(o);
   r.querySelectorAll('.osx').forEach(x => x.textContent = ocSubT(o, +x.dataset.i));
   const ln = r.querySelector('.oc-len'); if(ln) ln.textContent = ocText(o).length + '자';
-  ocPopFit(r);
+  ocPopFit();
 }
 const OSO = new Set();
 function ocSubs(o){
